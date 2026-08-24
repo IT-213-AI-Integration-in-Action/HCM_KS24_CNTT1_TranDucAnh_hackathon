@@ -1,0 +1,106 @@
+ 
+
+Câu 1:
+
+A)
+Nên sử dụng nhiều tệp cấu hình môi trường để quản lý linh hoạt các mô hình AI chạy cục bộ và trên nền tảng đám mây. Có thể gồm:
+
+- Tệp cấu hình chung chứa các thiết lập mặc định.
+- Tệp cấu hình cho môi trường Cloud.
+- Tệp cấu hình cho môi trường Local.
+
+Các thông tin như tên mô hình, địa chỉ API, khóa truy cập và tham số kết nối nên được cấu hình thông qua biến môi trường, không nên viết trực tiếp trong mã nguồn.
+
+B)
+Tính mềm dẻo thể hiện ở việc có thể thay đổi mô hình LLM hoặc chuyển đổi giữa môi trường Local và Cloud mà không cần sửa luồng xử lý chính của ứng dụng. Hệ thống chỉ cần thay đổi tệp cấu hình hoặc biến môi trường tương ứng. Cách làm này giúp giảm hard-code, dễ bảo trì, kiểm thử và mở rộng.
+
+
+ 
+
+
+Câu 2:
+
+A)
+Tham số temperature dùng để kiểm soát mức độ ngẫu nhiên của mô hình. Giá trị phù hợp phụ thuộc vào từng mô hình và API, không phải lúc nào cũng bị giới hạn trong khoảng từ 0 đến 1. Với các tác vụ cần câu trả lời ổn định, có thể sử dụng giá trị thấp như 0 đến 0,3; với tác vụ yêu cầu sáng tạo hơn, có thể tăng giá trị này.
+
+Ngoài ra, nên yêu cầu mô hình trả về dữ liệu theo JSON Schema hoặc định dạng có cấu trúc. Hệ thống cần kiểm tra JSON sau khi nhận kết quả để bảo đảm dữ liệu đúng định dạng và đủ các trường bắt buộc.
+
+B)
+Khi mô hình trả về dữ liệu thiếu, hệ thống cần:
+
+1. Kiểm tra kết quả dựa trên JSON Schema hoặc các trường bắt buộc.
+2. Đối chiếu với dữ liệu đầu vào của người dùng và dữ liệu do hệ thống cung cấp.
+3. Yêu cầu mô hình bổ sung phần còn thiếu nếu nguyên nhân là do quá trình sinh nội dung.
+4. Giới hạn số lần thử lại để tránh vòng lặp vô hạn.
+5. Thông báo rõ cho người dùng nếu dữ liệu nguồn thực sự không đủ.
+
+Không nên tự động yêu cầu mô hình trả lời lại vô hạn, vì điều này có thể làm tăng chi phí và vẫn không bảo đảm tính chính xác.
+
+
+
+
+ 
+
+
+Câu 3:
+
+A)
+Quy trình tra cứu hóa đơn có thể thực hiện như sau:
+
+1. Tiếp nhận yêu cầu và mã hóa đơn từ người dùng.
+2. Kiểm tra định dạng mã hóa đơn, chẳng hạn INV-2026-0001.
+3. Xác thực danh tính và quyền truy cập của người dùng.
+4. Gọi công cụ hoặc API chuyên dụng để tra cứu dữ liệu trong cơ sở dữ liệu.
+5. Ghi nhật ký truy vấn nhằm phục vụ kiểm tra và kiểm toán.
+6. Truyền dữ liệu cần thiết cho mô hình AI cùng với system prompt và yêu cầu của người dùng.
+7. Yêu cầu mô hình trả về kết quả theo cấu trúc JSON đã quy định.
+8. Kiểm tra và xác thực kết quả do mô hình trả về.
+9. Định dạng dữ liệu thành bảng hoặc nội dung dễ đọc rồi gửi cho người dùng.
+
+Các thao tác xác thực quyền, truy vấn cơ sở dữ liệu và kiểm tra dữ liệu phải do hệ thống backend thực hiện. Không nên giao hoàn toàn các thao tác bảo mật này cho mô hình AI.
+
+B)
+Cần kiểm tra các yếu tố sau:
+
+- Mã hóa đơn có đúng định dạng và có tồn tại hay không.
+- Người dùng có quyền xem hóa đơn đó hay không.
+- Hóa đơn có thuộc đúng doanh nghiệp, tài khoản hoặc phạm vi dữ liệu của người dùng hay không.
+- Ngày lập hóa đơn có hợp lệ theo quy tắc nghiệp vụ hay không.
+- Yêu cầu có chứa thông tin thiếu, mâu thuẫn hoặc không hợp lệ hay không.
+- Dữ liệu trả về từ cơ sở dữ liệu có đầy đủ và nhất quán hay không.
+- Kết quả do AI tạo ra có khớp với dữ liệu gốc hay không.
+
+Nếu hóa đơn không tồn tại hoặc người dùng không có quyền truy cập, hệ thống cần từ chối hoặc thông báo phù hợp mà không làm lộ thông tin nhạy cảm.
+
+
+
+
+
+ 
+
+Câu 4:
+
+A)
+Khi chia nhỏ tài liệu để xây dựng hệ thống tìm kiếm ngữ nghĩa hoặc RAG, nên dựa trên cấu trúc và ý nghĩa của tài liệu, chẳng hạn tiêu đề, mục, đoạn văn hoặc điều khoản. Không nên chỉ chia theo số ký tự cố định.
+
+Có thể sử dụng chiến lược chia nhỏ theo cấp độ:
+
+- Chia theo chương hoặc mục lớn.
+- Tiếp tục chia các mục dài thành những đoạn nhỏ hơn.
+- Duy trì phần chồng lấn giữa các đoạn để giữ ngữ cảnh.
+- Lưu kèm metadata như tên tài liệu, số điều khoản, tiêu đề và vị trí đoạn văn.
+
+Nếu đoạn quá lớn, việc tìm kiếm sẽ kém chính xác; nếu đoạn quá nhỏ, thông tin có thể bị tách rời và mất ngữ cảnh. Vì vậy, kích thước đoạn cần được điều chỉnh dựa trên loại tài liệu và kết quả kiểm thử thực tế.
+
+B)
+Trong tìm kiếm độ tương đồng, mỗi đoạn văn được chuyển thành một vector embedding. Hệ thống thường sử dụng cosine similarity để đo mức độ gần nhau về mặt ngữ nghĩa giữa hai vector. Về lý thuyết, giá trị cosine similarity nằm trong khoảng từ -1 đến 1:
+
+- Gần 1: hai đoạn có mức độ tương đồng cao.
+- Gần 0: ít liên quan.
+- Gần -1: có hướng ngữ nghĩa đối lập.
+
+Tuy nhiên, nhiều mô hình embedding trong thực tế tạo ra các giá trị chủ yếu trong khoảng dương. Vì vậy, không nên áp dụng cứng một ngưỡng cố định mà cần đánh giá và điều chỉnh ngưỡng dựa trên dữ liệu thực tế.
+
+Nếu hệ thống không tìm thấy thông tin đủ tin cậy để trả lời, AI không nên tự suy đoán hoặc bịa đặt. Cần thiết lập nguyên tắc “không có đủ bằng chứng thì không trả lời”, đồng thời thông báo rằng dữ liệu hiện có chưa đủ để đưa ra kết luận chính xác.
+
+
